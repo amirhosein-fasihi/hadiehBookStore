@@ -1,15 +1,142 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block content %}
-<h1 class="page-title">فروشگاه کتاب هدیه</h1>
-<div class="grid">
-  {% for book in books %}
-  <article class="card">
-    <a href="{% url 'store:book_detail' book.pk %}">
-      {% if book.cover %}<img src="{{ book.cover.url }}" alt="{{ book.title }}">{% endif %}
-      <h2>{{ book.title }}</h2>
-      <p class="price">{{ book.price }} تومان</p>
+<div class="bg-gradient-to-b from-emerald-50 to-white py-12">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="text-center mb-12">
+      <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
+        به فروشگاه کتاب هدیه خوش آمدید
+      </h1>
+      <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+        بهترین کتاب‌های داستانی، علمی، و آموزشی را از ما بخواهید
+      </p>
+      <div class="mt-8 flex flex-col sm:flex-row gap-4 justify-center">
+        <a href="#books" class="bg-emerald-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-emerald-700 transition">
+          مشاهده کتاب‌ها
+        </a>
+        <a href="{% url 'store:cart' %}" class="bg-white text-emerald-600 border-2 border-emerald-600 px-8 py-3 rounded-lg font-semibold hover:bg-emerald-50 transition">
+          سبد خرید من
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-6xl mx-auto px-4 py-12">
+  <div class="flex items-center justify-between mb-8">
+    <div>
+      <h2 class="text-2xl md:text-3xl font-bold text-gray-900" id="books">جدیدترین کتاب‌ها</h2>
+      <p class="text-gray-600 mt-1">کتاب مورد نظر خود را پیدا کنید</p>
+    </div>
+  </div>
+
+  {% if books %}
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+    {% for book in books %}
+    <div class="book-card bg-white rounded-lg shadow-sm hover:shadow-md transition overflow-hidden">
+      <a href="{% url 'store:book_detail' book.pk %}" class="block">
+        {% if book.cover %}
+        <img src="{{ book.cover.url }}" alt="{{ book.title }}" class="w-full" />
+        {% else %}
+        <div class="w-full h-[220px] md:h-[260px] bg-gradient-to-br from-emerald-100 to-emerald-200 flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-16 w-16 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        {% endif %}
+        <div class="p-3">
+          <h3 class="font-semibold text-gray-900 text-sm md:text-base line-clamp-2 mb-2">
+            {{ book.title }}
+          </h3>
+          {% if book.authors.all %}
+          <p class="text-xs text-gray-500 mb-2">
+            {% for author in book.authors.all %}
+              {{ author.name }}{% if not forloop.last %}، {% endif %}
+            {% endfor %}
+          </p>
+          {% endif %}
+          <div class="flex items-center justify-between">
+            <span class="text-emerald-600 font-bold text-lg">
+              {{ book.price|floatformat:0 }} تومان
+            </span>
+            {% if book.stock > 0 %}
+            <span class="text-xs text-green-600 bg-green-50 px-2 py-1 rounded">موجود</span>
+            {% else %}
+            <span class="text-xs text-red-600 bg-red-50 px-2 py-1 rounded">ناموجود</span>
+            {% endif %}
+          </div>
+        </div>
+      </a>
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if is_paginated %}
+  <div class="mt-12 flex justify-center">
+    <div class="flex gap-2">
+      {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}" class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-50">قبلی</a>
+      {% endif %}
+      
+      <span class="px-4 py-2 bg-emerald-600 text-white rounded-lg">
+        صفحه {{ page_obj.number }} از {{ page_obj.paginator.num_pages }}
+      </span>
+      
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}" class="px-4 py-2 bg-white border rounded-lg hover:bg-gray-50">بعدی</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% else %}
+  <div class="text-center py-16">
+    <div class="inline-flex items-center justify-center w-20 h-20 bg-gray-100 rounded-full mb-4">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+    </div>
+    <h3 class="text-xl font-semibold text-gray-900 mb-2">هنوز کتابی اضافه نشده است</h3>
+    <p class="text-gray-600 mb-6">از پنل مدیریت کتاب‌های خود را اضافه کنید</p>
+    <a href="/admin/" class="inline-block bg-emerald-600 text-white px-6 py-3 rounded-lg font-semibold hover:bg-emerald-700 transition">
+      رفتن به پنل مدیریت
     </a>
-  </article>
-  {% endfor %}
+  </div>
+  {% endif %}
+</div>
+
+<div class="bg-emerald-50 py-12 mt-12" id="bestsellers">
+  <div class="max-w-6xl mx-auto px-4">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+      <div>
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-600 text-white rounded-full mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+          </svg>
+        </div>
+        <h3 class="font-semibold text-lg mb-2">کیفیت تضمین شده</h3>
+        <p class="text-gray-600 text-sm">تمام کتاب‌ها اصل و با کیفیت عالی</p>
+      </div>
+      <div>
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-600 text-white rounded-full mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+          </svg>
+        </div>
+        <h3 class="font-semibold text-lg mb-2">ارسال سریع</h3>
+        <p class="text-gray-600 text-sm">ارسال سریع به سراسر کشور</p>
+      </div>
+      <div>
+        <div class="inline-flex items-center justify-center w-16 h-16 bg-emerald-600 text-white rounded-full mb-4">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h3 class="font-semibold text-lg mb-2">پرداخت امن</h3>
+        <p class="text-gray-600 text-sm">پرداخت آنلاین کاملاً ایمن</p>
+      </div>
+    </div>
+  </div>
 </div>
 {% endblock %}

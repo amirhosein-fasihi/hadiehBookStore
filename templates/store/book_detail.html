@@ -1,14 +1,99 @@
 {% extends "base.html" %}
+{% load static %}
+
 {% block content %}
-<article class="product">
-  <div class="media">{% if book.cover %}<img src="{{ book.cover.url }}" alt="{{ book.title }}">{% endif %}</div>
-  <div class="meta">
-    <h1>{{ book.title }}</h1>
-    <p class="price">{{ book.price }} تومان</p>
-    <p class="desc">{{ book.description|linebreaks }}</p>
-    <form method="post" action="{% url 'store:add_to_cart' book.pk %}">{% csrf_token %}
-      <button class="btn">افزودن به سبد</button>
-    </form>
+<div class="max-w-6xl mx-auto px-4 py-8">
+  <div class="bg-white rounded-lg shadow-sm overflow-hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 p-6">
+      <div>
+        {% if book.cover %}
+        <img src="{{ book.cover.url }}" alt="{{ book.title }}" class="w-full rounded-lg shadow-md" />
+        {% else %}
+        <div class="w-full aspect-[3/4] bg-gradient-to-br from-emerald-100 to-emerald-200 rounded-lg flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-24 w-24 text-emerald-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+        </div>
+        {% endif %}
+      </div>
+      
+      <div class="flex flex-col">
+        <h1 class="text-3xl font-bold text-gray-900 mb-4">{{ book.title }}</h1>
+        
+        {% if book.subtitle %}
+        <p class="text-lg text-gray-600 mb-4">{{ book.subtitle }}</p>
+        {% endif %}
+        
+        {% if book.authors.all %}
+        <div class="mb-4">
+          <span class="text-sm text-gray-500">نویسنده:</span>
+          <span class="text-gray-700 font-medium">
+            {% for author in book.authors.all %}
+              {{ author.name }}{% if not forloop.last %}، {% endif %}
+            {% endfor %}
+          </span>
+        </div>
+        {% endif %}
+        
+        {% if book.category %}
+        <div class="mb-4">
+          <span class="text-sm text-gray-500">دسته‌بندی:</span>
+          <span class="text-gray-700">{{ book.category.name }}</span>
+        </div>
+        {% endif %}
+        
+        {% if book.isbn %}
+        <div class="mb-4">
+          <span class="text-sm text-gray-500">شابک (ISBN):</span>
+          <span class="text-gray-700 font-mono">{{ book.isbn }}</span>
+        </div>
+        {% endif %}
+        
+        <div class="mb-6">
+          <span class="text-sm text-gray-500">موجودی:</span>
+          {% if book.stock > 0 %}
+          <span class="text-green-600 font-medium">{{ book.stock }} عدد موجود</span>
+          {% else %}
+          <span class="text-red-600 font-medium">ناموجود</span>
+          {% endif %}
+        </div>
+        
+        {% if book.description %}
+        <div class="mb-6">
+          <h2 class="font-semibold text-gray-900 mb-2">درباره کتاب</h2>
+          <p class="text-gray-700 leading-relaxed whitespace-pre-line">{{ book.description }}</p>
+        </div>
+        {% endif %}
+        
+        <div class="mt-auto">
+          <div class="flex items-center justify-between mb-4 pb-4 border-t pt-4">
+            <span class="text-gray-600">قیمت:</span>
+            <span class="text-3xl font-bold text-emerald-600">{{ book.price|floatformat:0 }} تومان</span>
+          </div>
+          
+          {% if book.stock > 0 %}
+          <form method="post" action="{% url 'store:add_to_cart' book.pk %}">
+            {% csrf_token %}
+            <button type="submit" class="w-full bg-emerald-600 text-white py-3 rounded-lg font-semibold hover:bg-emerald-700 transition flex items-center justify-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2 9h14l-2-9"/></svg>
+              افزودن به سبد خرید
+            </button>
+          </form>
+          {% else %}
+          <button disabled class="w-full bg-gray-300 text-gray-500 py-3 rounded-lg font-semibold cursor-not-allowed">
+            ناموجود
+          </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
   </div>
-</article>
+  
+  <div class="mt-8">
+    <a href="/" class="text-emerald-600 hover:underline flex items-center gap-2">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      بازگشت به فروشگاه
+    </a>
+  </div>
+</div>
 {% endblock %}
