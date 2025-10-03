@@ -4,7 +4,8 @@ body{font-family:Tahoma,Helvetica,Arial;padding:0;margin:0;background:#fcfbf7;co
 .container{padding:1rem;max-width:900px;margin:0 auto}
 .topbar{background:#fff;border-bottom:1px solid #eee}
 .topbar .container{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem}
-.logo{font-weight:700;font-size:1.25rem;color:#0b6b4f;text-decoration:none}
+.logo{display:block;text-decoration:none}
+.logo img{height:50px;width:auto;display:block}
 .cart-link{color:#0b6b4f;text-decoration:none}
 .page-title{font-size:1.25rem;margin:1rem 0}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem}
