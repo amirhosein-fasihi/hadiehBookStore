@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>سبد خرید</h1>
+{% if items %}
+<table class="cart-table">
+  <tr><th>عنوان</th><th>تعداد</th><th>قیمت</th><th>جمع</th></tr>
+  {% for it in items %}
+  <tr>
+    <td><a href="{% url 'store:book_detail' it.book.pk %}">{{ it.book.title }}</a></td>
+    <td>{{ it.qty }}</td>
+    <td>{{ it.price }}</td>
+    <td>{{ it.subtotal }}</td>
+  </tr>
+  {% endfor %}
+  <tr><td colspan="3">جمع کل</td><td>{{ total }}</td></tr>
+</table>
+<a class="btn" href="{% url 'store:checkout' %}">نهایی‌سازی خرید</a>
+{% else %}
+<p>سبد خرید خالی است.</p>
+{% endif %}
+{% endblock %}

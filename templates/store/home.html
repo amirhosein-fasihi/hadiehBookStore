@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="page-title">فروشگاه کتاب هدیه</h1>
+<div class="grid">
+  {% for book in books %}
+  <article class="card">
+    <a href="{% url 'store:book_detail' book.pk %}">
+      {% if book.cover %}<img src="{{ book.cover.url }}" alt="{{ book.title }}">{% endif %}
+      <h2>{{ book.title }}</h2>
+      <p class="price">{{ book.price }} تومان</p>
+    </a>
+  </article>
+  {% endfor %}
+</div>
+{% endblock %}

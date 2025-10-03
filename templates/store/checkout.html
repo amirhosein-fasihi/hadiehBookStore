@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>صفحه پرداخت</h1>
+<form method="post">{% csrf_token %}
+  <label>نام</label><input name="name" required>
+  <label>تلفن</label><input name="phone">
+  <label>آدرس تحویل</label><textarea name="address" required></textarea>
+  <button class="btn" type="submit">ثبت سفارش</button>
+</form>
+{% endblock %}

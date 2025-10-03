@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>سفارش #{{ order.pk }}</h1>
+<p>وضعیت: {{ order.get_status_display }}</p>
+<p>مجموع: {{ order.total }} تومان</p>
+<ul>
+  {% for it in order.items.all %}
+  <li>{{ it.book.title }} — {{ it.quantity }} × {{ it.price }}</li>
+  {% endfor %}
+</ul>
+{% if order.status != 'paid' %}
+<form action="{% url 'store:mock_pay' order.pk %}" method="post">{% csrf_token %}
+  <button class="btn">پرداخت (شبیه‌سازی)</button>
+</form>
+{% endif %}
+{% endblock %}

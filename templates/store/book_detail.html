@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="product">
+  <div class="media">{% if book.cover %}<img src="{{ book.cover.url }}" alt="{{ book.title }}">{% endif %}</div>
+  <div class="meta">
+    <h1>{{ book.title }}</h1>
+    <p class="price">{{ book.price }} تومان</p>
+    <p class="desc">{{ book.description|linebreaks }}</p>
+    <form method="post" action="{% url 'store:add_to_cart' book.pk %}">{% csrf_token %}
+      <button class="btn">افزودن به سبد</button>
+    </form>
+  </div>
+</article>
+{% endblock %}
